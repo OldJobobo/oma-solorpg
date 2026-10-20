@@ -80,10 +80,10 @@ class SerifFontsTest(CliCase):
             self.assertEqual(fonts.serif_fonts(), sorted(fonts.UNCLASSIFIED_READING_FAMILIES, key=str.casefold))
 
     def test_saved_override_is_independent_and_resettable(self):
-        ui.set_scales(book_scale=1.5, table_scale=2)
+        ui.set_scales(book_scale=1.5, table_scale=2, honor_hyprland=True)
         with patch.object(fonts, "serif_fonts", return_value=["Reading Face"]):
             saved = ui.set_scales(book_serif_font="Reading Face")
-        self.assertEqual(saved, {"book_scale": 1.5, "table_scale": 2, "book_serif_font": "Reading Face"})
+        self.assertEqual(saved, {"book_scale": 1.5, "table_scale": 2, "honor_hyprland": True, "book_serif_font": "Reading Face"})
         self.assertEqual(ui.set_scale(1.25)["book_serif_font"], "Reading Face")
         with patch.object(fonts, "serif_fonts", return_value=[]):
             with self.assertRaises(SoloError):
@@ -101,8 +101,8 @@ class SerifFontsTest(CliCase):
             self.assertEqual(code, 0, err)
             self.assertEqual(json.loads(out)["book_serif_font"], "Reading Face")
         self.assertEqual(self.solo("ui", "--book-serif-font=")[0], 0)
-        for flags in (("--serif-fonts", "--book-serif-font="), ("--serif-fonts", "--book-scale=2"),
-                      ("--scale=2", "--book-serif-font=")):
+        for flags in (("--serif-fonts", "--book-serif-font="), ("--serif-fonts", "--hyprland-appearance"),
+                      ("--scale=2", "--book-serif-font="), ("--hyprland-appearance", "--book-serif-font=")):
             self.assertEqual(self.solo("ui", *flags)[0], 1)
 
     def test_invalid_stored_font_is_ignored_and_invalid_writes_are_rejected(self):

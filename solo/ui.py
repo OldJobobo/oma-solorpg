@@ -29,6 +29,7 @@ def settings():
     for key in ("book_scale", "table_scale"):
         value = saved.get(key, legacy)
         result[key] = value if _valid(value) else 1
+    result["honor_hyprland"] = saved.get("honor_hyprland") is True
     font = saved.get("book_serif_font", "")
     result["book_serif_font"] = font if isinstance(font, str) and len(font) <= 256 and not any(ord(c) < 32 for c in font) else ""
     return result
@@ -41,11 +42,15 @@ def set_scale(scale):
     return set_scales(book_scale=scale, table_scale=scale)
 
 
-def set_scales(book_scale=None, table_scale=None, book_serif_font=None):
+def set_scales(book_scale=None, table_scale=None, honor_hyprland=None, book_serif_font=None):
     changes = {key: value for key, value in (("book_scale", book_scale), ("table_scale", table_scale)) if value is not None}
     for value in changes.values():
         if not _valid(value):
             raise SoloError("scale must be 1, 1.25, 1.5, 1.75 or 2")
+    if honor_hyprland is not None:
+        if type(honor_hyprland) is not bool:
+            raise SoloError("honor_hyprland must be a boolean")
+        changes["honor_hyprland"] = honor_hyprland
     if book_serif_font is not None:
         if not isinstance(book_serif_font, str) or len(book_serif_font) > 256 or any(ord(c) < 32 for c in book_serif_font):
             raise SoloError("Book serif font must be an installed serif family, or empty for system default")

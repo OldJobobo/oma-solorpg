@@ -1004,21 +1004,26 @@ def _budget(args):
 def cmd_ui(args):
     """Player-owned app appearance, independent of campaigns and desktop effects."""
     from . import ui
-    changes = any(value is not None for value in (args.scale, args.book_scale, args.table_scale, args.book_serif_font))
-    if args.serif_fonts:
-        if changes:
-            raise SoloError("use --serif-fonts on its own")
-        from .fonts import serif_fonts
-        _json(serif_fonts())
+    if args.hyprland_appearance or args.serif_fonts:
+        if (args.hyprland_appearance and args.serif_fonts) or any(value is not None for value in (args.scale, args.book_scale, args.table_scale, args.honor_hyprland, args.book_serif_font)):
+            raise SoloError("use --hyprland-appearance or --serif-fonts on its own")
+        if args.serif_fonts:
+            from .fonts import serif_fonts
+            _json(serif_fonts())
+        else:
+            from .hyprland import appearance
+            _json(appearance())
         return
+    changes = any(value is not None for value in (args.scale, args.book_scale, args.table_scale, args.honor_hyprland, args.book_serif_font))
     if changes and os.environ.get("SOLO_BOOK"):
         raise SoloError("interface settings are the player's to set: the GM can read them, never change them")
     if args.scale is not None:
-        if args.book_scale is not None or args.table_scale is not None or args.book_serif_font is not None:
+        if args.book_scale is not None or args.table_scale is not None or args.honor_hyprland is not None or args.book_serif_font is not None:
             raise SoloError("use --scale on its own, or set --book-scale and --table-scale")
         _json(ui.set_scale(args.scale))
     else:
         _json(ui.set_scales(book_scale=args.book_scale, table_scale=args.table_scale,
+                            honor_hyprland=None if args.honor_hyprland is None else args.honor_hyprland == "on",
                             book_serif_font=args.book_serif_font))
 
 
@@ -2072,6 +2077,8 @@ def _parser(only=None):
     sub.add_argument("--book-scale", type=float, help="Book scale: 1, 1.25, 1.5, 1.75 or 2")
     sub.add_argument("--table-scale", type=float, help="Table and settings scale: 1, 1.25, 1.5, 1.75 or 2")
     sub.add_argument("--scale", type=float, help="set both scales explicitly (compatibility)")
+    sub.add_argument("--honor-hyprland", choices=("on", "off"), help="use resolved Hyprland appearance for the Table and Settings")
+    sub.add_argument("--hyprland-appearance", action="store_true", help="read resolved compositor appearance without changing settings")
     sub.add_argument("--book-serif-font", help="installed serif family for the Book; empty restores system default")
     sub.add_argument("--serif-fonts", action="store_true", help="list installed serif reading fonts with Latin coverage")
 

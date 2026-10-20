@@ -16,6 +16,8 @@ FocusScope {
   property bool serifFontsBusy: false
   property string serifFontsError: ""
   property real tableScale: 1
+  property bool honorHyprland: false
+  property string hyprlandError: ""
   property bool scaleBusy: false
   property string scaleTarget: ""
   property string scaleError: ""
@@ -28,6 +30,7 @@ FocusScope {
   signal dismissed()
   signal scaleRequested(string target, real value)
   signal bookSerifFontRequested(string family)
+  signal honorHyprlandRequested(bool on)
   signal paceRequested(string pace)
   signal effectRequested(string effect, bool on)
 
@@ -202,8 +205,18 @@ FocusScope {
         onScaleRequested: value => settings.scaleRequested("table", value)
       }
       Caption { text: "Both sides of this sidebar. Does not change the Book or desktop." }
-      Caption { visible: settings.scaleBusy && settings.scaleTarget !== "font"; text: "Saving " + (settings.scaleTarget === "book" ? "Book" : "Table") + " scale…" }
+      Caption { visible: settings.scaleBusy && settings.scaleTarget !== "font"; text: settings.scaleTarget === "hyprland" ? "Saving appearance…" : "Saving " + (settings.scaleTarget === "book" ? "Book" : "Table") + " scale…" }
       Label { visible: settings.scaleTarget !== "font" && settings.scaleError !== ""; text: settings.scaleError; color: settings.theme.urgent }
+
+      Effect {
+        objectName: "settingsHonorHyprland"
+        label: "Honor Hyprland settings"
+        description: "Use the desktop's resolved gaps, corners, border and shadow for the Table and Settings. The Book already follows Hyprland."
+        checked: settings.honorHyprland
+        enabled: !settings.scaleBusy
+        onToggled: settings.honorHyprlandRequested(!checked)
+      }
+      Caption { visible: settings.hyprlandError !== ""; text: settings.hyprlandError }
 
       Heading { text: "Game master" }
       Caption { text: "All campaigns" }
