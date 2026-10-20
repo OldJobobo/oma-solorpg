@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Shell
 import qs.Ui
 import "book/Ink.js" as Ink
 
@@ -9,15 +10,15 @@ QtObject {
   id: theme
   objectName: "soloTheme"
 
-  property color background: Color.popups.background
-  readonly property color paper: Ink.over(background, Color.background)
-  property color text: Ink.readable(Color.popups.text, paper, Color.foreground)
+  property color background: Shell.Color.popups.background
+  readonly property color paper: Ink.over(background, Shell.Color.background)
+  property color text: Ink.readable(Shell.Color.popups.text, paper, Shell.Color.foreground)
   property color surface: Qt.tint(background, Qt.rgba(text.r, text.g, text.b, 0.05))
   readonly property color surfacePaper: Ink.over(surface, paper)
-  property color dim: Ink.readable(Color.muted, surfacePaper, text)
+  property color dim: Ink.readable(Shell.Color.muted, surfacePaper, text)
   property color faint: Qt.rgba(text.r, text.g, text.b, 0.22)
-  property color accent: Color.accent
-  property color urgent: Color.urgent
+  property color accent: Shell.Color.accent
+  property color urgent: Shell.Color.urgent
   // Separate readable text from effect/border colors, which stay unchanged.
   readonly property color urgentText: Ink.readable(urgent, surfacePaper, text)
   readonly property color accentText: Ink.readable(accent, surfacePaper, text)
